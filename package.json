@@ -1,0 +1,33 @@
+{
+  "name": "moneyx-exchange-remittance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ប្រព័ន្ធគ្រប់គ្រងការប្ដូរប្រាក់ និងផ្ញើប្រាក់ក្នុង-ក្រៅប្រទេស",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "db:setup": "node scripts/setup-db.mjs",
+    "db:seed-demo": "node scripts/seed-demo.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "jose": "6.3.0",
+    "lucide-react": "0.500.0",
+    "next": "15.5.29",
+    "pg": "8.16.3",
+    "react": "19.1.10",
+    "react-dom": "19.1.10",
+    "recharts": "2.15.4",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "22.15.0",
+    "@types/pg": "8.15.4",
+    "@types/react": "19.1.8",
+    "@types/react-dom": "19.1.6",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.8.3"
+  }
+}
