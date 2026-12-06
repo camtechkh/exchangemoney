@@ -229,6 +229,10 @@ const kh = {
   companyAddress: "អាសយដ្ឋានហាង",
   adminOnly: "សម្រាប់តែអ្នកគ្រប់គ្រងប៉ុណ្ណោះ",
   searchResults: "លទ្ធផលស្វែងរក",
+  setupTitle: "ចាប់ផ្ដើមប្រើប្រាស់លើកដំបូង",
+  setupHint: "មូលដ្ឋានទិន្នន័យត្រូវបានរៀបចំរួចរាល់។ សូមបង្កើតគណនីអ្នកគ្រប់គ្រង (Admin)។",
+  createAdmin: "បង្កើតគណនី Admin",
+  dbError: "មិនអាចភ្ជាប់មូលដ្ឋានទិន្នន័យ។ សូមពិនិត្យ DATABASE_URL នៅក្នុង Vercel។",
 };
 
 export type Dict = typeof kh;
@@ -453,6 +457,10 @@ const en: Dict = {
   companyAddress: "Shop address",
   adminOnly: "Admins only",
   searchResults: "Search results",
+  setupTitle: "First-time setup",
+  setupHint: "The database is ready. Create the administrator account.",
+  createAdmin: "Create admin account",
+  dbError: "Cannot connect to the database. Check DATABASE_URL in Vercel.",
 };
 
 export const dicts: Record<Lang, Dict> = { kh, en };

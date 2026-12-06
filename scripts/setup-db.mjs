@@ -18,7 +18,7 @@ for (const f of [".env.local", ".env"]) {
   }
 }
 
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 if (!url) {
   console.error("❌ សូមកំណត់ DATABASE_URL ក្នុង .env");
   process.exit(1);

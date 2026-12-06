@@ -14,7 +14,7 @@ for (const f of [".env.local", ".env"]) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 }
-const url = process.env.DATABASE_URL;
+const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
 const c = new pg.Client({ connectionString: url, ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false } });
 await c.connect();
 

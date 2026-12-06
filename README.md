@@ -23,34 +23,31 @@ Web App (Next.js 15 + PostgreSQL/Neon) ប្រើបានលើ កុំព�
 
 ---
 
-## ដាក់ឲ្យដំណើរការ (Neon + GitHub + Vercel)
+## ដាក់ឲ្យដំណើរការលើ Vercel + Neon (មិនចាំបាច់វាយពាក្យបញ្ជា)
 
-### ១. Neon (មូលដ្ឋានទិន្នន័យ)
-1. ចូល https://neon.tech → **Create project** → Region: **Asia Pacific (Singapore)**
-2. **Connection Details** → បើក **Pooled connection** → ចម្លង connection string
-3. បង្កើតតារាង (ជ្រើសមួយ):
-   - **ងាយបំផុត:** Neon → **SQL Editor** → បិទភ្ជាប់ `db/schema.sql` → Run, បន្ទាប់មក `db/seed.sql` → Run។ បន្ទាប់មកដំណើរការ `npm run db:setup` ម្ដង (ដើម្បីបង្កើតអ្នកប្រើ admin)
-   - **ឬលើកុំព្យូទ័រ:** ចម្លង `.env.example` ទៅ `.env` ដាក់ `DATABASE_URL` រួច `npm install` និង `npm run db:setup`
+### ១. Import ពី GitHub ចូល Vercel
+1. https://vercel.com → **Add New… → Project** → ជ្រើស repo **camtechkh/exchangemoney** → **Import**
+2. Framework: **Next.js** (ស្គាល់ស្វ័យប្រវត្តិ)
+3. **Environment Variables** → បន្ថែម `AUTH_SECRET` = អក្សរចៃដន្យវែង ៣២ តួឡើងទៅ
+4. ចុច **Deploy** (លើកដំបូងអាចបង្ហាញថា "មិនអាចភ្ជាប់មូលដ្ឋានទិន្នន័យ" — ធម្មតា ព្រោះមិនទាន់មាន Neon)
 
-   អ្នកប្រើដំបូង: **admin / admin123** (ប្ដូរភ្លាមនៅ ការកំណត់ → ប្ដូរពាក្យសម្ងាត់)។
-   អាចកំណត់ `ADMIN_USERNAME` / `ADMIN_PASSWORD` មុនដំណើរការ setup។
+### ២. តម្លើង Neon ពីក្នុង Vercel
+1. ក្នុង Project → ផ្ទាំង **Storage** → **Create Database** (ឬ **Marketplace**) → ជ្រើស **Neon** → **Continue**
+2. Region: **Singapore (aws-ap-southeast-1)** → Plan: **Free** → ដាក់ឈ្មោះ → **Create**
+3. **Connect Project** → ជ្រើស Project នេះ → ធីក Production / Preview / Development → **Connect**
+   Vercel នឹងបង្កើត `DATABASE_URL` ដោយស្វ័យប្រវត្តិ (ប្រព័ន្ធក៏ស្គាល់ `POSTGRES_URL` ដែរ)
+4. ទៅ **Deployments** → ចុច **⋯** លើ deployment ចុងក្រោយ → **Redeploy**
 
-### ២. GitHub
-```bash
-git init
-git add .
-git commit -m "MoneyX v1"
-git branch -M main
-git remote add origin https://github.com/<you>/moneyx.git
-git push -u origin main
-```
+### ៣. បើកកម្មវិធីលើកដំបូង
+- បើកតំណ `https://<project>.vercel.app` → ប្រព័ន្ធ **បង្កើតតារាង និងទិន្នន័យដើមដោយស្វ័យប្រវត្តិ**
+- អេក្រង់ **«ចាប់ផ្ដើមប្រើប្រាស់លើកដំបូង»** បង្ហាញ → បង្កើតគណនី Admin (ពាក្យសម្ងាត់ ≥ ៦ តួ) → ចូលប្រើបានភ្លាម
+- បន្ទាប់មក៖ **ការកំណត់** (ឈ្មោះហាង), **រូបិយប័ណ្ណ & អត្រា**, **កម្រៃជើងសារ**, **អតិថិជន / ភ្នាក់ងារ**
 
-### ៣. Vercel
-1. https://vercel.com → **Add New → Project** → Import repo ពី GitHub
-2. **Environment Variables:**
-   - `DATABASE_URL` = Neon pooled connection string
-   - `AUTH_SECRET` = អក្សរចៃដន្យវែង (៣២ តួឡើងទៅ) ឧ. ពី `openssl rand -base64 32`
-3. **Deploy** — `vercel.json` កំណត់ region `sin1` (សិង្ហបុរី) ជិត Neon ដើម្បីល្បឿនលឿន
+រាល់ពេល push ទៅ GitHub branch `main` → Vercel deploy ថ្មីដោយស្វ័យប្រវត្តិ។
+
+### វិធីផ្សេង: ភ្ជាប់ Neon ដោយដៃ
+បង្កើត project នៅ https://neon.tech (Singapore) → ចម្លង **Pooled connection string** → ដាក់ជា `DATABASE_URL` ក្នុង Vercel → Redeploy។
+(ឬដំណើរការ `npm run db:setup` លើកុំព្យូទ័រ ដែលបង្កើត admin/admin123 — សូមប្ដូរពាក្យសម្ងាត់ភ្លាម)
 
 ### ដំណើរការលើកុំព្យូទ័រ (សាកល្បង)
 ```bash
