@@ -58,13 +58,18 @@ function readTable(table: HTMLTableElement): Model {
   });
   const rows = (sec: HTMLTableSectionElement | null) =>
     sec ? Array.from(sec.rows).filter((r) => !r.classList.contains("hidden"))
-      .map((r) => keep.filter((i) => r.cells[i]).map((i) => {
-        const c = r.cells[i];
+      .map((r) => {
+        // ពង្រីក colspan ឲ្យក្រឡាត្រូវនឹងជួរឈរ
+        const cols: (HTMLTableCellElement | null)[] = [];
+        Array.from(r.cells).forEach((c) => { cols.push(c); for (let k = 1; k < c.colSpan; k++) cols.push(null); });
+        return keep.map((i) => {
+        const c = cols[i];
+        if (!c) return parseCell("");
         const input = c.querySelector("input:not([type=hidden]):not([type=checkbox]), select") as HTMLInputElement | HTMLSelectElement | null;
         const cb = c.querySelector("input[type=checkbox]") as HTMLInputElement | null;
         const txt = input ? (input instanceof HTMLSelectElement ? input.selectedOptions[0]?.text ?? "" : input.value) : cb ? (cb.checked ? "✓" : "") : textOf(c);
         return parseCell(txt);
-      })) : [];
+      }); }) : [];
   const body: Cell[][] = [];
   for (const tb of Array.from(table.tBodies)) body.push(...rows(tb));
   return { head, body, foot: rows(table.tFoot) };

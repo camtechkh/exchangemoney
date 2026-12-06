@@ -79,7 +79,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 
       <div className="card overflow-hidden">
         <DataTable title={t.transactions} subtitle={[sp.from, sp.to].filter(Boolean).join(" → ")}>
-          <TxTable rows={rows} t={t} />
+          <TxTable rows={rows} t={t} footLabel={(tot?.all_n ?? 0) > PER ? t.totalThisPage : t.total} />
         </DataTable>
         <Pagination page={page} pages={Math.ceil((tot?.all_n ?? 0) / PER)} total={tot?.all_n ?? 0} base="/transactions" params={sp} t={t} />
       </div>
