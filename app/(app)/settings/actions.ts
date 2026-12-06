@@ -71,3 +71,10 @@ export async function resetSampleAction() {
   revalidatePath("/", "layout");
   redirect("/settings?sample=deleted");
 }
+
+export async function saveProfile(fd: FormData) {
+  const me = await requireUser();
+  await q("UPDATE users SET full_name = $2, phone = $3 WHERE id = $1",
+    [me.uid, String(fd.get("full_name") ?? "").trim(), String(fd.get("phone") ?? "").trim()]);
+  redirect("/settings?ok=1");
+}

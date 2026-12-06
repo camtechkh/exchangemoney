@@ -38,7 +38,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         <Link href="/transactions/new" className="btn-primary"><Plus size={16} /> {t.newTransaction}</Link>
       </PageHeader>
 
-      <form className="card no-print mb-3 grid gap-2 p-3 lg:grid-cols-4">
+      <form key={qs} className="card no-print mb-3 grid gap-2 p-3 lg:grid-cols-4">
         <div className="lg:col-span-2"><DateRange from={sp.from} to={sp.to} /></div>
         <div className="grid grid-cols-2 gap-2 lg:col-span-2">
           <input name="q" defaultValue={sp.q} placeholder={t.searchPlaceholder} className="input col-span-2" />

@@ -4,11 +4,12 @@ import { Pencil, CheckCircle2, Ban } from "lucide-react";
 import { q1 } from "@/lib/db";
 import { getT } from "@/lib/i18n-server";
 import { getSession } from "@/lib/auth";
-import { getSettings } from "@/lib/data";
-import { fmtMoney, fmtUsd, fmtRate, fmtNum } from "@/lib/format";
+import { getSettings, companyOf } from "@/lib/data";
+import { Receipt } from "@/components/Receipt";
+import { ReceiptActions } from "@/components/ReceiptActions";
+import { fmtUsd, fmtRate } from "@/lib/format";
 import { PageHeader, TypeBadge, StatusBadge } from "@/components/ui";
 import { DeleteButton } from "@/components/forms";
-import { PrintButton } from "@/components/PrintButton";
 import { deleteTransaction, setTxStatus } from "../actions";
 
 type X = {
@@ -38,19 +39,11 @@ export default async function TxDetail({ params, searchParams }: { params: Promi
   if (!x) notFound();
   const typeLabel = x.tx_type === "exchange" ? t.typeExchange : x.tx_type === "send" ? t.typeSend : t.typeReceive;
 
-  const rows: [string, string, string?][] = [
-    [t.amount, fmtMoney(x.from_amount, x.from_currency)],
-    [`${t.commission} (${fmtNum(x.commission_percent, 2)}%)`, (x.fee_mode === "deduct" ? "− " : "+ ") + fmtMoney(x.commission_amount, x.from_currency)],
-    [t.netAmount, fmtMoney(x.net_amount, x.from_currency)],
-    [t.rate, `1 ${x.from_currency} = ${fmtRate(x.rate)} ${x.to_currency}`],
-    [t.totalReceive, fmtMoney(x.total_in, x.from_currency), "text-in font-bold"],
-    [t.receiverGets, fmtMoney(x.to_amount, x.to_currency), "text-out font-bold text-base"],
-  ];
 
   return (
     <>
       <PageHeader title={x.tx_no} subtitle={typeLabel}>
-        <PrintButton label={t.print} />
+        <ReceiptActions targetId="receipt-view" filename={`receipt_${x.tx_no}`} />
         <Link href={`/transactions/${x.id}/edit`} className="btn-ghost"><Pencil size={14} /> {t.edit}</Link>
         {x.status !== "completed" && (
           <form action={setTxStatus}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="status" value="completed" />
@@ -66,29 +59,17 @@ export default async function TxDetail({ params, searchParams }: { params: Promi
 
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         {/* Receipt */}
-        <div className="card mx-auto w-full max-w-xl p-5">
-          <div className="border-b border-dashed border-line pb-3 text-center">
-            <div className="text-lg font-bold">{settings.company_name}</div>
-            {settings.company_name_en && <div className="text-sm text-ink-2">{settings.company_name_en}</div>}
-            {(settings.company_phone || settings.company_address) && <div className="text-xs text-ink-2">{[settings.company_address, settings.company_phone].filter(Boolean).join(" · ")}</div>}
-            <div className="mt-2 text-sm font-semibold">{t.receipt} · {typeLabel}</div>
+        <div className="card mx-auto w-full max-w-xl overflow-hidden">
+          <div id="receipt-view" className="receipt-print flex justify-center bg-white">
+            <Receipt t={t} c={companyOf(settings)} d={{
+              txNo: x.tx_no, refCode: x.ref_code, type: x.tx_type, date: x.tx_date, time: x.tx_time,
+              agentName: x.agent_name, agentCode: x.agent_code, agentPhone: x.agent_phone, cpName: x.counterparty_name, cpPhone: x.counterparty_phone,
+              fromCurrency: x.from_currency, amount: x.from_amount, feeMode: x.fee_mode, percent: x.commission_percent, fee: x.commission_amount,
+              net: x.net_amount, rate: x.rate, totalIn: x.total_in, toCurrency: x.to_currency, toAmount: x.to_amount, note: x.note,
+              createdBy: x.created_by_name ?? undefined, createdAt: x.created_at,
+            }} />
           </div>
-          <dl className="space-y-1.5 border-b border-dashed border-line py-3 text-sm">
-            <R k={t.txNo} v={x.tx_no} mono />
-            <R k={t.refCode} v={x.ref_code} mono />
-            <R k={t.date} v={`${x.tx_date} ${x.tx_time}`} />
-            <R k={t.agent} v={`${x.agent_name} (${x.agent_code})`} />
-            {x.agent_phone && <R k={t.phone} v={x.agent_phone} />}
-            {x.counterparty_name && <R k={t.counterparty} v={`${x.counterparty_name} ${x.counterparty_phone}`} />}
-          </dl>
-          <dl className="space-y-1.5 py-3 text-sm">
-            {rows.map(([k, v, c]) => <R key={k} k={k} v={v} cls={c} />)}
-          </dl>
-          {x.note && <p className="border-t border-dashed border-line pt-2 text-sm text-ink-2">{t.note}: {x.note}</p>}
-          <div className="mt-3 flex items-center justify-between text-xs text-ink-2">
-            <StatusBadge status={x.status} t={t} />
-            <span>{x.created_by_name ? `${t.createdBy}: ${x.created_by_name} · ` : ""}{x.created_at}</span>
-          </div>
+          <div className="no-print flex items-center justify-center border-t border-line p-2"><StatusBadge status={x.status} t={t} /></div>
         </div>
 
         {/* Internal info */}

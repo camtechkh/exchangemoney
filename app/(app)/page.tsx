@@ -61,7 +61,7 @@ export default async function Dashboard() {
       </div>
 
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label={t.todayTx} value={fmtNum(K.today.n, 0)} delta={pct(K.today.n, K.yest.n)} deltaLabel={t.vsYesterday} />
+        <Link href={`/transactions?from=${today}&to=${today}`} className="block transition hover:opacity-80"><Stat label={`${t.todayTx} ▾`} value={fmtNum(K.today.n, 0)} delta={pct(K.today.n, K.yest.n)} deltaLabel={t.vsYesterday} /></Link>
         <Stat label={t.todayIn} value={fmtUsd(K.today.in_usd)} tone="in" delta={pct(K.today.in_usd, K.yest.in_usd)} deltaLabel={t.vsYesterday} />
         <Stat label={t.todayOut} value={fmtUsd(K.today.out_usd)} tone="out" delta={pct(K.today.out_usd, K.yest.out_usd)} deltaLabel={t.vsYesterday} />
         <Stat label={t.todayProfit} value={fmtUsd(K.today.profit)} tone="profit" delta={pct(K.today.profit, K.yest.profit)} deltaLabel={t.vsYesterday} />

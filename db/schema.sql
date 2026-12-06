@@ -145,3 +145,6 @@ ALTER TABLE currencies ADD COLUMN IF NOT EXISTS rate_source TEXT NOT NULL DEFAUL
 -- ===== Migrations v3: ទិន្នន័យគំរូ (អាចលុបចេញវិញបាន) =====
 ALTER TABLE agents ADD COLUMN IF NOT EXISTS is_sample BOOLEAN NOT NULL DEFAULT FALSE;
 ALTER TABLE transactions ADD COLUMN IF NOT EXISTS is_sample BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- ===== Migrations v4: ទូរស័ព្ទអ្នកប្រើ (ប្រើជាអ្នកផ្ញើ/អ្នកទទួលលំនាំដើម) =====
+ALTER TABLE users ADD COLUMN IF NOT EXISTS phone TEXT NOT NULL DEFAULT '';

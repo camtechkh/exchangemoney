@@ -50,3 +50,13 @@ export async function getSettings(): Promise<Record<string, string>> {
   const rows = await q<{ key: string; value: string }>(`SELECT key, value FROM settings`);
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
 }
+
+export async function getMe(uid: number) {
+  const r = await q<{ name: string; phone: string }>(
+    "SELECT COALESCE(NULLIF(full_name,''), username) AS name, COALESCE(phone,'') AS phone FROM users WHERE id = $1", [uid]);
+  return r[0] ?? { name: "", phone: "" };
+}
+
+export function companyOf(st: Record<string, string>) {
+  return { name: st.company_name, nameEn: st.company_name_en, phone: st.company_phone, address: st.company_address };
+}
