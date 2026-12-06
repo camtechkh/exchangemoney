@@ -32,8 +32,9 @@ export function Delta({ value, label }: { value: number | null; label?: string }
   const up = value > 0.0001, down = value < -0.0001;
   const Icon = up ? TrendingUp : down ? TrendingDown : Minus;
   return (
-    <div className={`num mt-1 flex items-center gap-1 text-xs ${up ? "text-in" : down ? "text-red-600" : "text-ink-2"}`}>
-      <Icon size={14} /> {value > 0 ? "+" : ""}{value.toFixed(1)}% <span className="text-ink-2">{label}</span>
+    <div className={`num mt-1 flex flex-wrap items-center gap-x-1 text-xs ${up ? "text-in" : down ? "text-red-600" : "text-ink-2"}`}>
+      <span className="flex items-center gap-1 whitespace-nowrap"><Icon size={14} /> {value > 0 ? "+" : ""}{value.toFixed(1)}%</span>
+      {label && <span className="whitespace-nowrap text-ink-2">{label}</span>}
     </div>
   );
 }

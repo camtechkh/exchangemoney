@@ -15,8 +15,8 @@ const compact = (v: number) => {
 const money = (v: number, unit: string) =>
   unit === "$" ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString("en-US");
 
-const axis = { fontSize: 12.5, fill: "#5f6368" };
-const tooltipStyle = { borderRadius: 8, border: "1px solid #e6e8eb", fontSize: 13, boxShadow: "0 4px 16px rgba(0,0,0,.08)" };
+const axis = { fontSize: 13.5, fill: "#5f6368" };
+const tooltipStyle = { borderRadius: 8, border: "1px solid #e6e8eb", fontSize: 14, boxShadow: "0 4px 16px rgba(0,0,0,.08)" };
 
 export function LineSeries({ data, xKey, series, unit = "$", height = 260 }: { data: Record<string, unknown>[]; xKey: string; series: Series[]; unit?: string; height?: number }) {
   return (
@@ -28,7 +28,7 @@ export function LineSeries({ data, xKey, series, unit = "$", height = 260 }: { d
             tickFormatter={(v: string) => (typeof v === "string" && v.length === 10 ? v.slice(5) : v)} />
           <YAxis tick={axis} tickLine={false} axisLine={false} width={48} tickFormatter={compact} />
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number, n) => [money(v, unit), n]} cursor={{ stroke: "#c4c7cc", strokeWidth: 1 }} />
-          {series.length > 1 && <Legend iconType="plainline" wrapperStyle={{ fontSize: 13 }} />}
+          {series.length > 1 && <Legend iconType="plainline" wrapperStyle={{ fontSize: 14 }} />}
           {series.map((s) => (
             <Line key={s.key} type="monotone" dataKey={s.key} name={s.label} stroke={s.color} strokeWidth={2}
               strokeDasharray={s.dashed ? "5 4" : undefined} dot={data.length <= 14 ? { r: 3, strokeWidth: 2, fill: "#fff" } : false}
@@ -59,7 +59,7 @@ export function BarSeries({ data, xKey, series, unit = "$", height = 260, horizo
                 <YAxis key="y" tick={axis} tickLine={false} axisLine={false} width={48} tickFormatter={compact} />,
               ]}
           <Tooltip contentStyle={tooltipStyle} formatter={(v: number, n) => [money(v, unit), n]} cursor={{ fill: "rgba(37,125,224,.06)" }} />
-          {series.length > 1 && <Legend iconType="square" wrapperStyle={{ fontSize: 13 }} />}
+          {series.length > 1 && <Legend iconType="square" wrapperStyle={{ fontSize: 14 }} />}
           {series.map((s) => {
             const last = !s.stack || series.filter((x) => x.stack === s.stack).pop() === s;
             const r = horizontal ? [0, 4, 4, 0] : [4, 4, 0, 0];

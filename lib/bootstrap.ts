@@ -34,6 +34,16 @@ export function ensureDb(): Promise<void> {
           await syncRates(fresh ? "all" : "inactive");
         } catch { /* offline */ }
       }
+      if (version < 3) {
+        // បង្កើតទិន្នន័យគំរូ ១០ ប្រតិបត្តិការ បើមិនទាន់មានប្រតិបត្តិការណាមួយ
+        const n = await p.query("SELECT count(*)::int n FROM transactions");
+        if (n.rows[0].n === 0) {
+          try {
+            const { insertSampleData } = await import("./sample");
+            await insertSampleData(null);
+          } catch { /* ignore */ }
+        }
+      }
     })().catch((e) => {
       global.__dbReady = undefined;
       throw e;

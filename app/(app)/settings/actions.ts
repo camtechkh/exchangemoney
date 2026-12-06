@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { q, q1, tx } from "@/lib/db";
 import { requireAdmin, requireUser } from "@/lib/auth";
+import { APPEARANCE_KEYS, DEFAULT_APPEARANCE } from "@/lib/theme";
 
 export async function saveSettings(fd: FormData) {
   await requireAdmin();
@@ -33,19 +34,40 @@ export async function changePassword(fd: FormData) {
 
 export async function saveAppearance(fd: FormData) {
   await requireAdmin();
-  const allowed: Record<string, string[]> = {
-    ui_theme: ["blue", "teal", "green", "purple", "red", "orange", "navy", "slate"],
-    ui_sidebar: ["brand", "dark", "light"],
-    ui_radius: ["square", "normal", "round"],
-    ui_button: ["compact", "normal", "large"],
-  };
+  const reset = fd.get("intent") === "reset";
   await tx(async (c) => {
-    for (const [k, vals] of Object.entries(allowed)) {
-      const v = String(fd.get(k) ?? "");
-      if (!vals.includes(v)) continue;
-      await c.query("INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [k, v]);
+    const put = (k: string, v: string) =>
+      c.query("INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [k, v]);
+    if (reset) {
+      const d = DEFAULT_APPEARANCE;
+      await put("ui_theme", d.theme); await put("ui_custom_color", d.custom); await put("ui_sidebar", d.sidebar);
+      await put("ui_radius", d.radius); await put("ui_button", d.button); await put("ui_btn_style", d.btnStyle);
+      await put("ui_bg", d.bg); await put("ui_card", d.card);
+      return;
     }
+    for (const [k, vals] of Object.entries(APPEARANCE_KEYS)) {
+      const v = String(fd.get(k) ?? "");
+      if ((vals as readonly string[]).includes(v)) await put(k, v);
+    }
+    const color = String(fd.get("ui_custom_color") ?? "");
+    if (/^#[0-9a-f]{6}$/i.test(color)) await put("ui_custom_color", color.toLowerCase());
   });
   revalidatePath("/", "layout");
   redirect("/settings?ok=1");
+}
+
+export async function insertSampleAction() {
+  const me = await requireAdmin();
+  const { insertSampleData } = await import("@/lib/sample");
+  await insertSampleData(me.uid);
+  revalidatePath("/", "layout");
+  redirect("/settings?sample=created");
+}
+
+export async function resetSampleAction() {
+  await requireAdmin();
+  const { deleteSampleData } = await import("@/lib/sample");
+  await deleteSampleData();
+  revalidatePath("/", "layout");
+  redirect("/settings?sample=deleted");
 }

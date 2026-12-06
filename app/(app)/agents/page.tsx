@@ -28,8 +28,8 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
 
   const [rows, cnt, countries] = await Promise.all([
     q<{ id: number; code: string; full_name: string; gender: string; phone: string; kind: string; scope: string; country_code: string | null;
-        country: string | null; active: boolean; n: number; volume: number; profit: number }>(
-      `SELECT a.id, a.code, a.full_name, a.gender, a.phone, a.kind, a.scope, a.country_code, a.active,
+        country: string | null; active: boolean; is_sample: boolean; n: number; volume: number; profit: number }>(
+      `SELECT a.id, a.code, a.full_name, a.gender, a.phone, a.kind, a.scope, a.country_code, a.active, a.is_sample,
               ${lang === "kh" ? "COALESCE(NULLIF(c.name_kh,''), c.name_en)" : "c.name_en"} AS country,
               COALESCE(s.n,0)::int n, COALESCE(s.volume,0) volume, COALESCE(s.profit,0) profit
          FROM agents a
@@ -101,7 +101,8 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
                     <tr key={r.id} className="hover:bg-surface">
                       <td className="td font-mono text-xs"><Link className="text-brand-600 hover:underline" href={`/agents/${r.id}`}>{r.code}</Link></td>
                       <td className="td"><Link href={`/agents/${r.id}`} className="font-medium hover:underline">{r.full_name}</Link>
-                        {!r.active && <span className="badge ml-1 bg-gray-100 text-gray-500">{t.inactive}</span>}</td>
+                        {!r.active && <span className="badge ml-1 bg-gray-100 text-gray-500">{t.inactive}</span>}
+                        {r.is_sample && <span className="badge ml-1 bg-amber-100 text-amber-800">{t.sampleBadge}</span>}</td>
                       <td className="td">{g(r.gender)}</td>
                       <td className="td">{r.phone || "—"}</td>
                       <td className="td">{r.country ?? "—"}</td>

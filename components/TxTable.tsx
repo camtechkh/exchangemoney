@@ -7,14 +7,14 @@ export type TxRow = {
   id: number; tx_no: string; ref_code: string; tx_type: string; tx_date: string; tx_time: string;
   agent_id: number; agent_code: string; agent_name: string;
   from_currency: string; from_amount: number; to_currency: string; to_amount: number; rate: number;
-  commission_amount: number; total_in: number; profit_usd: number; status: string;
+  commission_amount: number; total_in: number; profit_usd: number; status: string; is_sample?: boolean;
 };
 
 export const TX_SELECT = `
   SELECT x.id, x.tx_no, x.ref_code, x.tx_type, x.tx_date, to_char(x.tx_time,'HH24:MI') tx_time,
          x.agent_id, a.code agent_code, a.full_name agent_name,
          x.from_currency, x.from_amount, x.to_currency, x.to_amount, x.rate,
-         x.commission_amount, x.total_in, x.profit_usd, x.status
+         x.commission_amount, x.total_in, x.profit_usd, x.status, x.is_sample
     FROM transactions x JOIN agents a ON a.id = x.agent_id`;
 
 export function TxTable({ rows, t, showAgent = true }: { rows: TxRow[]; t: Dict; showAgent?: boolean }) {
@@ -33,7 +33,7 @@ export function TxTable({ rows, t, showAgent = true }: { rows: TxRow[]; t: Dict;
             <div className="mt-1 flex items-end justify-between gap-2">
               <div className="min-w-0">
                 {showAgent && <div className="truncate text-sm font-medium">{r.agent_name}</div>}
-                <div className="truncate font-mono text-xs text-ink-2">{r.ref_code} · {r.tx_no}</div>
+                <div className="truncate font-mono text-xs text-ink-2">{r.ref_code} · {r.tx_no} {r.is_sample && <span className="badge bg-amber-100 font-sans text-amber-800">{t.sampleBadge}</span>}</div>
               </div>
               <div className="num text-right text-sm">
                 <div className="text-in">+{fmtMoney(r.total_in, r.from_currency)}</div>
@@ -57,7 +57,7 @@ export function TxTable({ rows, t, showAgent = true }: { rows: TxRow[]; t: Dict;
             {rows.map((r) => (
               <tr key={r.id} className={`hover:bg-surface ${r.status === "cancelled" ? "opacity-50" : ""}`}>
                 <td className="td text-xs">{r.tx_date}<div className="text-ink-2">{r.tx_time}</div></td>
-                <td className="td font-mono text-xs"><Link href={`/transactions/${r.id}`} className="text-brand-600 hover:underline">{r.tx_no}</Link></td>
+                <td className="td font-mono text-xs"><Link href={`/transactions/${r.id}`} className="text-brand-600 hover:underline">{r.tx_no}</Link>{r.is_sample && <span className="badge ml-1 bg-amber-100 font-sans text-amber-800">{t.sampleBadge}</span>}</td>
                 <td className="td font-mono text-xs">{r.ref_code}</td>
                 {showAgent && <td className="td"><Link href={`/agents/${r.agent_id}`} className="hover:underline">{r.agent_name}</Link><div className="text-xs text-ink-2">{r.agent_code}</div></td>}
                 <td className="td"><TypeBadge type={r.tx_type} t={t} /></td>

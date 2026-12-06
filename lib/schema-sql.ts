@@ -1,5 +1,5 @@
 // បង្កើតពី db/schema.sql និង db/seed.sql — បើកែ SQL សូមកែនៅទីនោះ ហើយដំណើរការ node scripts/gen-schema-ts.mjs (បង្កើន SCHEMA_VERSION)
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export const SCHEMA_SQL = `-- =====================================================================
 -- ប្រព័ន្ធគ្រប់គ្រងការប្ដូរប្រាក់ និងផ្ញើប្រាក់  (MoneyX)
@@ -144,6 +144,10 @@ CREATE TABLE IF NOT EXISTS settings (
 -- ===== Migrations v2 (សុវត្ថិភាពសម្រាប់មូលដ្ឋានទិន្នន័យចាស់) =====
 ALTER TABLE currencies ADD COLUMN IF NOT EXISTS rate_locked BOOLEAN NOT NULL DEFAULT FALSE;  -- មិនឲ្យ sync ជាន់អត្រាកែដោយដៃ
 ALTER TABLE currencies ADD COLUMN IF NOT EXISTS rate_source TEXT NOT NULL DEFAULT '';
+
+-- ===== Migrations v3: ទិន្នន័យគំរូ (អាចលុបចេញវិញបាន) =====
+ALTER TABLE agents ADD COLUMN IF NOT EXISTS is_sample BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE transactions ADD COLUMN IF NOT EXISTS is_sample BOOLEAN NOT NULL DEFAULT FALSE;
 `;
 
 export const SEED_SQL = `-- ទិន្នន័យដើម (មិនជាន់ទិន្នន័យដែលមានស្រាប់)
