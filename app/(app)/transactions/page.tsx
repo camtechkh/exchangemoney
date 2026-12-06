@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { Plus, Download } from "lucide-react";
 import { q } from "@/lib/db";
 import { getT } from "@/lib/i18n-server";
@@ -33,7 +34,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   return (
     <>
       <PageHeader title={t.transactions}>
-        <a href={`/api/export/transactions?${qs}`} className="btn-ghost"><Download size={16} /> {t.exportCsv}</a>
+        <a href={`/api/export/transactions?${qs}`} className="btn-ghost"><Download size={16} /> {t.exportAllExcel}</a>
         <Link href="/transactions/new" className="btn-primary"><Plus size={16} /> {t.newTransaction}</Link>
       </PageHeader>
 
@@ -77,7 +78,9 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
       </div>
 
       <div className="card overflow-hidden">
-        <TxTable rows={rows} t={t} />
+        <DataTable title={t.transactions} subtitle={[sp.from, sp.to].filter(Boolean).join(" → ")}>
+          <TxTable rows={rows} t={t} />
+        </DataTable>
         <Pagination page={page} pages={Math.ceil((tot?.all_n ?? 0) / PER)} total={tot?.all_n ?? 0} base="/transactions" params={sp} t={t} />
       </div>
     </>
@@ -87,7 +90,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
 function Mini({ label, value, cls = "" }: { label: string; value: string; cls?: string }) {
   return (
     <div className="card px-3 py-2">
-      <div className="text-[11px] text-ink-2">{label}</div>
+      <div className="text-xs text-ink-2">{label}</div>
       <div className={`num text-sm font-bold lg:text-base ${cls}`}>{value}</div>
     </div>
   );

@@ -137,3 +137,7 @@ CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT ''
 );
+
+-- ===== Migrations v2 (សុវត្ថិភាពសម្រាប់មូលដ្ឋានទិន្នន័យចាស់) =====
+ALTER TABLE currencies ADD COLUMN IF NOT EXISTS rate_locked BOOLEAN NOT NULL DEFAULT FALSE;  -- មិនឲ្យ sync ជាន់អត្រាកែដោយដៃ
+ALTER TABLE currencies ADD COLUMN IF NOT EXISTS rate_source TEXT NOT NULL DEFAULT '';

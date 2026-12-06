@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { q } from "@/lib/db";
 import { getT } from "@/lib/i18n-server";
 import { todayStr, addDays, monthStart, fmtUsd, fmtNum, fmtMoney, pct } from "@/lib/format";
@@ -90,13 +91,13 @@ export default async function Dashboard() {
             <h2 className="text-sm font-semibold">{t.recentTx}</h2>
             <Link href="/transactions" className="text-xs text-brand-600 hover:underline">{t.transactions} →</Link>
           </div>
-          <TxTable rows={recent} t={t} />
+          <DataTable title={t.recentTx}><TxTable rows={recent} t={t} /></DataTable>
         </div>
         <div className="space-y-4">
           <div className="card overflow-hidden">
             <h2 className="border-b border-line p-3 text-sm font-semibold">{t.today} — {t.byCurrency}</h2>
             {byCur.length === 0 ? <Empty text={t.noData} /> : (
-              <div className="overflow-x-auto"><table className="w-full">
+              <DataTable title={`${t.today} — ${t.byCurrency}`} subtitle={today}><div className="overflow-x-auto"><table className="w-full">
                 <thead><tr><th className="th">{t.currency}</th><th className="th text-right">{t.cashIn}</th><th className="th text-right">{t.cashOut}</th><th className="th text-right">{t.net}</th></tr></thead>
                 <tbody>{byCur.map((r) => (
                   <tr key={r.cur}>
@@ -106,7 +107,7 @@ export default async function Dashboard() {
                     <td className={`td num text-right font-medium ${r.cin - r.cout < 0 ? "text-red-600" : ""}`}>{fmtMoney(r.cin - r.cout, r.cur).replace(` ${r.cur}`, "")}</td>
                   </tr>))}
                 </tbody>
-              </table></div>
+              </table></div></DataTable>
             )}
           </div>
           <div className="card p-3">
@@ -120,7 +121,7 @@ export default async function Dashboard() {
                       <span className="num font-semibold">{fmtUsd(a.profit)}</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-surface"><div className="h-1.5 rounded-full" style={{ width: `${(a.profit / maxProfit) * 100}%`, background: COLORS.profit }} /></div>
-                    <div className="num mt-0.5 text-[11px] text-ink-2">{a.n} {t.transactions} · {fmtUsd(a.volume)}</div>
+                    <div className="num mt-0.5 text-xs text-ink-2">{a.n} {t.transactions} · {fmtUsd(a.volume)}</div>
                   </li>
                 ))}
               </ul>

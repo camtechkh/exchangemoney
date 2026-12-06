@@ -1,9 +1,10 @@
 import { requireAdmin } from "@/lib/auth";
+import { DataTable } from "@/components/DataTable";
 import { getT } from "@/lib/i18n-server";
 import { getCountries, getCurrencies, getRegions } from "@/lib/data";
 import { q } from "@/lib/db";
 import { PageHeader } from "@/components/ui";
-import { SubmitButton, DeleteButton } from "@/components/forms";
+import { SubmitButton, DeleteInFormButton } from "@/components/forms";
 import { saveCountries, addCountry, deleteCountry } from "./actions";
 
 export default async function CountriesPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
@@ -21,7 +22,7 @@ export default async function CountriesPage({ searchParams }: { searchParams: Pr
       {sp.err === "used" && <div className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{t.cannotDeleteUsed}</div>}
       <datalist id="regions">{regions.map((r) => <option key={r} value={r} />)}</datalist>
       <form action={saveCountries} className="card mb-4 overflow-hidden">
-        <div className="overflow-x-auto">
+        <DataTable title={t.countries}><div className="overflow-x-auto">
           <table className="w-full">
             <thead><tr>
               <th className="th">{t.code}</th><th className="th">{t.nameKh}</th><th className="th">{t.nameEn}</th><th className="th">{t.region}</th>
@@ -42,12 +43,12 @@ export default async function CountriesPage({ searchParams }: { searchParams: Pr
                   </td>
                   <td className="td num text-center">{cnt[c.code] ?? 0}</td>
                   <td className="td text-center"><input type="checkbox" name={`active_${c.code}`} defaultChecked={c.active} className="size-4" /></td>
-                  <td className="td"><DeleteButton action={deleteCountry} id={c.code} /></td>
+                  <td className="td"><DeleteInFormButton action={deleteCountry} id={c.code} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </div></DataTable>
         <div className="border-t border-line p-3"><SubmitButton /></div>
       </form>
       <form action={addCountry} className="card grid gap-3 p-4 sm:grid-cols-3 lg:grid-cols-6">

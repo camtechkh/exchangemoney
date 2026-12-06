@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { Plus } from "lucide-react";
 import { q } from "@/lib/db";
 import { getT } from "@/lib/i18n-server";
@@ -72,7 +73,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
 
       <div className="card overflow-hidden">
         {rows.length === 0 ? <Empty text={t.noData} /> : (
-          <>
+          <DataTable title={t.agents}>
             {/* Mobile cards */}
             <div className="divide-y divide-line md:hidden">
               {rows.map((r) => (
@@ -113,7 +114,7 @@ export default async function AgentsPage({ searchParams }: { searchParams: Promi
                 </tbody>
               </table>
             </div>
-          </>
+          </DataTable>
         )}
         <Pagination page={page} pages={Math.ceil(total / PER)} total={total} base="/agents" params={{ q: sp.q, kind: sp.kind, scope: sp.scope, country: sp.country }} t={t} />
       </div>

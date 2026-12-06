@@ -30,3 +30,22 @@ export async function changePassword(fd: FormData) {
   await q("UPDATE users SET password_hash=$2 WHERE id=$1", [me.uid, await bcrypt.hash(pw, 10)]);
   redirect("/settings?ok=pw");
 }
+
+export async function saveAppearance(fd: FormData) {
+  await requireAdmin();
+  const allowed: Record<string, string[]> = {
+    ui_theme: ["blue", "teal", "green", "purple", "red", "orange", "navy", "slate"],
+    ui_sidebar: ["brand", "dark", "light"],
+    ui_radius: ["square", "normal", "round"],
+    ui_button: ["compact", "normal", "large"],
+  };
+  await tx(async (c) => {
+    for (const [k, vals] of Object.entries(allowed)) {
+      const v = String(fd.get(k) ?? "");
+      if (!vals.includes(v)) continue;
+      await c.query("INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value", [k, v]);
+    }
+  });
+  revalidatePath("/", "layout");
+  redirect("/settings?ok=1");
+}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { notFound } from "next/navigation";
 import { Pencil, Plus } from "lucide-react";
 import { q, q1 } from "@/lib/db";
@@ -91,7 +92,7 @@ export default async function AgentDetail({ params, searchParams }: { params: Pr
 
       <div className="card overflow-hidden">
         <h2 className="border-b border-line p-3 font-semibold">{t.recentTx}</h2>
-        <TxTable rows={txs} t={t} showAgent={false} />
+        <DataTable title={`${a.full_name} (${a.code}) — ${t.transactions}`}><TxTable rows={txs} t={t} showAgent={false} /></DataTable>
       </div>
     </>
   );

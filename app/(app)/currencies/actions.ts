@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { q, tx } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { syncRates } from "@/lib/rates";
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
@@ -14,11 +15,14 @@ export async function saveCurrencies(fd: FormData) {
       const rate = Number(s(fd, `rate_${code}`));
       if (!(rate > 0)) continue;
       await c.query(
-        `UPDATE currencies SET name_kh=$2, name_en=$3, symbol=$4, rate_per_usd=$5, decimals=$6, sort_order=$7, active=$8,
-           updated_at = CASE WHEN rate_per_usd <> $5 THEN now() ELSE updated_at END
+        `UPDATE currencies SET name_kh=$2, name_en=$3, symbol=$4, decimals=$6, sort_order=$7, active=$8, rate_locked=$9,
+           rate_source = CASE WHEN rate_per_usd <> $5 THEN 'manual' ELSE rate_source END,
+           updated_at = CASE WHEN rate_per_usd <> $5 THEN now() ELSE updated_at END,
+           rate_per_usd=$5
          WHERE code=$1`,
         [code, s(fd, `name_kh_${code}`), s(fd, `name_en_${code}`), s(fd, `symbol_${code}`), rate,
-         Number(s(fd, `decimals_${code}`)) || 0, Number(s(fd, `sort_${code}`)) || 100, fd.get(`active_${code}`) === "on"]
+         Number(s(fd, `decimals_${code}`)) || 0, Number(s(fd, `sort_${code}`)) || 100,
+         code === "USD" || fd.get(`active_${code}`) === "on", fd.get(`lock_${code}`) === "on"]
       );
     }
   });
@@ -50,4 +54,17 @@ export async function deleteCurrency(fd: FormData) {
   await q("DELETE FROM currencies WHERE code = $1", [code]);
   revalidatePath("/currencies");
   redirect("/currencies");
+}
+
+export async function syncRatesAction(fd: FormData) {
+  await requireAdmin();
+  const scope = fd.get("scope") === "all" ? "all" : "active";
+  let res: Awaited<ReturnType<typeof syncRates>>;
+  try {
+    res = await syncRates(scope);
+  } catch {
+    redirect("/currencies?err=sync");
+  }
+  revalidatePath("/", "layout");
+  redirect(`/currencies?synced=${res.n}&src=${encodeURIComponent(res.source + (res.nbc ? " + NBC" : ""))}`);
 }

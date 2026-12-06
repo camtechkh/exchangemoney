@@ -89,7 +89,7 @@ export function TxForm({ agents, currencies, rules, initial }: { agents: Ag[]; c
           </div>
           <div className="sm:col-span-2">
             <label className="label">{t.refCode} <span className="text-red-500">*</span></label>
-            <input name="ref_code" value={ref} onChange={(e) => setRef(e.target.value)} className={`input font-mono ${err("ref_code") ? "border-red-400" : ""}`} placeholder={t.refCodeHint} required />
+            <input name="ref_code" value={ref} onChange={(e) => setRef(e.target.value)} className={`input font-mono placeholder:font-sans ${err("ref_code") ? "border-red-400" : ""}`} placeholder={t.refCodeHint} required />
             {state?.error === "dup" && (
               <label className="mt-1 flex items-center gap-2 text-xs text-amber-700">
                 <input type="checkbox" name="allow_dup" checked={allowDup} onChange={(e) => setAllowDup(e.target.checked)} /> {t.refExists} — OK?
@@ -134,7 +134,7 @@ export function TxForm({ agents, currencies, rules, initial }: { agents: Ag[]; c
                 <input name="rate" inputMode="decimal" value={rateStr} onChange={(e) => setRateStr(e.target.value)} className="input num" placeholder={fmtRate(r.marketRate)} />
                 {rateStr && <button type="button" onClick={() => setRateStr("")} className="btn-ghost px-2" title={t.marketRate}><RotateCcw size={14} /></button>}
               </div>
-              <p className="mt-1 text-[11px] text-ink-2">{t.marketRate}: {fmtRate(r.marketRate)}</p>
+              <p className="mt-1 text-xs text-ink-2">{t.marketRate}: {fmtRate(r.marketRate)}</p>
             </div>
             <div>
               <label className="label">{t.feeMode}</label>
@@ -213,7 +213,7 @@ export function TxForm({ agents, currencies, rules, initial }: { agents: Ag[]; c
             <Link href={initial.id ? `/transactions/${initial.id}` : "/transactions"} className="btn-ghost w-full">{t.cancel}</Link>
           </div>
         </div>
-        <p className="mt-2 px-1 text-[11px] text-ink-2">{t.enterToAmount}</p>
+        <p className="mt-2 px-1 text-xs text-ink-2">{t.enterToAmount}</p>
       </div>
     </form>
   );

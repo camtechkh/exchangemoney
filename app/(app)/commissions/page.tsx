@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { q } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
@@ -37,7 +38,7 @@ export default async function CommissionsPage({ searchParams }: { searchParams: 
       <div className="grid gap-4 lg:grid-cols-[1fr_380px]">
         <div className="card overflow-hidden">
           {shown.length === 0 ? <Empty text={t.noData} /> : (
-            <div className="overflow-x-auto">
+            <DataTable title={t.commissions}><div className="overflow-x-auto">
               <table className="w-full">
                 <thead><tr>
                   <th className="th">{t.ruleScope}</th><th className="th">{t.ruleName}</th><th className="th">{t.appliesTo}</th>
@@ -72,7 +73,7 @@ export default async function CommissionsPage({ searchParams }: { searchParams: 
                   ))}
                 </tbody>
               </table>
-            </div>
+            </div></DataTable>
           )}
         </div>
         <div className="lg:sticky lg:top-16 lg:self-start">

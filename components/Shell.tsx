@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   LayoutDashboard, ArrowLeftRight, Users, Percent, Coins, Globe2, BarChart3, UserCog, Settings,
-  LogOut, Menu, X, Plus, Search,
+  LogOut, Menu, X, Plus, Search, DatabaseBackup, BookOpen,
 } from "lucide-react";
 import { useT } from "./I18nProvider";
 import { LangToggle } from "./LangToggle";
@@ -21,6 +21,7 @@ const NAV: Item[] = [
   { href: "/currencies", key: "currencies", icon: Coins, admin: true },
   { href: "/countries", key: "countries", icon: Globe2, admin: true },
   { href: "/users", key: "users", icon: UserCog, admin: true },
+  { href: "/backup", key: "backup", icon: DatabaseBackup, admin: true },
   { href: "/settings", key: "settings", icon: Settings },
 ];
 
@@ -45,7 +46,7 @@ export function Shell({
             prefetch
             onClick={onClick}
             className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${
-              isActive(i.href) ? "bg-white/15 text-white font-semibold" : "text-white/75 hover:bg-white/10 hover:text-white"
+              isActive(i.href) ? "bg-[var(--sb-act)] text-[var(--sb-act-fg)] font-semibold" : "text-[var(--sb-muted)] hover:bg-[var(--sb-hover)] hover:text-[var(--sb-fg)]"
             }`}
           >
             <Icon size={18} />
@@ -53,6 +54,10 @@ export function Shell({
           </Link>
         );
       })}
+      <a href="/manual.pdf" target="_blank" rel="noopener" onClick={onClick}
+        className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[var(--sb-muted)] hover:bg-[var(--sb-hover)] hover:text-[var(--sb-fg)]">
+        <BookOpen size={18} /> {t.manual}
+      </a>
     </nav>
   );
 
@@ -63,24 +68,24 @@ export function Shell({
   }
 
   return (
-    <div className="min-h-dvh lg:pl-60">
+    <div className="min-h-dvh lg:pl-64" data-company={company}>
       {/* Desktop sidebar */}
-      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-brand-700 p-3 lg:flex">
-        <Link href="/" className="mb-4 flex items-center gap-2 px-2 py-2 text-white">
-          <div className="grid size-9 place-items-center rounded-lg bg-white/15"><ArrowLeftRight size={18} /></div>
+      <aside className="no-print fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto border-r border-[var(--sb-line)] bg-[var(--sb-bg)] p-3 lg:flex">
+        <Link href="/" className="mb-4 flex items-center gap-2 px-2 py-2 text-[var(--sb-fg)]">
+          <div className="grid size-9 place-items-center rounded-lg bg-brand-500 text-white"><ArrowLeftRight size={18} /></div>
           <div className="min-w-0">
             <div className="text-sm font-bold leading-tight">{t.appShort}</div>
-            <div className="truncate text-[11px] text-white/70">{company}</div>
+            <div className="truncate text-xs text-[var(--sb-muted)]">{company}</div>
           </div>
         </Link>
-        <Link href="/transactions/new" className="mb-3 btn bg-white text-brand-700 hover:bg-brand-50">
+        <Link href="/transactions/new" className="mb-3 btn bg-[var(--sb-cta)] text-[var(--sb-cta-fg)] hover:opacity-90">
           <Plus size={16} /> {t.newTransaction}
         </Link>
         <NavList />
-        <div className="mt-auto border-t border-white/15 pt-3">
-          <div className="px-3 text-xs text-white/70">{user.name} · {user.role === "admin" ? t.roleAdmin : t.roleStaff}</div>
+        <div className="mt-auto border-t border-[var(--sb-line)] pt-3">
+          <div className="px-3 text-xs text-[var(--sb-muted)]">{user.name} · {user.role === "admin" ? t.roleAdmin : t.roleStaff}</div>
           <form action={logoutAction}>
-            <button className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/75 hover:bg-white/10">
+            <button className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-[var(--sb-muted)] hover:bg-[var(--sb-hover)]">
               <LogOut size={18} /> {t.logout}
             </button>
           </form>
@@ -101,19 +106,19 @@ export function Shell({
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-brand-700 p-3">
-            <div className="mb-3 flex items-center justify-between px-2 text-white">
+          <aside className="absolute inset-y-0 left-0 flex w-72 flex-col overflow-y-auto bg-[var(--sb-bg)] p-3">
+            <div className="mb-3 flex items-center justify-between px-2 text-[var(--sb-fg)]">
               <div>
                 <div className="font-bold">{t.appShort}</div>
-                <div className="text-xs text-white/70">{company}</div>
+                <div className="text-xs text-[var(--sb-muted)]">{company}</div>
               </div>
               <button onClick={() => setOpen(false)} className="p-1"><X size={20} /></button>
             </div>
             <NavList onClick={() => setOpen(false)} />
-            <div className="mt-auto border-t border-white/15 pt-3">
-              <div className="px-3 text-xs text-white/70">{user.name}</div>
+            <div className="mt-auto border-t border-[var(--sb-line)] pt-3">
+              <div className="px-3 text-xs text-[var(--sb-muted)]">{user.name}</div>
               <form action={logoutAction}>
-                <button className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-white/80"><LogOut size={18} /> {t.logout}</button>
+                <button className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-[var(--sb-muted)]"><LogOut size={18} /> {t.logout}</button>
               </form>
             </div>
           </aside>
@@ -134,7 +139,7 @@ export function Shell({
           const Icon = i.icon;
           const act = i.href === "/transactions" ? path === "/transactions" : isActive(i.href) && i.href !== "/transactions/new" ? true : path === i.href;
           return (
-            <Link key={i.href} href={i.href} className="flex flex-col items-center gap-0.5 py-1.5 text-[10px]">
+            <Link key={i.href} href={i.href} className="flex flex-col items-center gap-0.5 py-1.5 text-[0.7rem]">
               {i.primary ? (
                 <span className="-mt-5 grid size-11 place-items-center rounded-full bg-brand-500 text-white shadow-lg"><Icon size={22} /></span>
               ) : (

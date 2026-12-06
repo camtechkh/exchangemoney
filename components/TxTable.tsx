@@ -33,7 +33,7 @@ export function TxTable({ rows, t, showAgent = true }: { rows: TxRow[]; t: Dict;
             <div className="mt-1 flex items-end justify-between gap-2">
               <div className="min-w-0">
                 {showAgent && <div className="truncate text-sm font-medium">{r.agent_name}</div>}
-                <div className="truncate font-mono text-[11px] text-ink-2">{r.ref_code} · {r.tx_no}</div>
+                <div className="truncate font-mono text-xs text-ink-2">{r.ref_code} · {r.tx_no}</div>
               </div>
               <div className="num text-right text-sm">
                 <div className="text-in">+{fmtMoney(r.total_in, r.from_currency)}</div>
@@ -59,7 +59,7 @@ export function TxTable({ rows, t, showAgent = true }: { rows: TxRow[]; t: Dict;
                 <td className="td text-xs">{r.tx_date}<div className="text-ink-2">{r.tx_time}</div></td>
                 <td className="td font-mono text-xs"><Link href={`/transactions/${r.id}`} className="text-brand-600 hover:underline">{r.tx_no}</Link></td>
                 <td className="td font-mono text-xs">{r.ref_code}</td>
-                {showAgent && <td className="td"><Link href={`/agents/${r.agent_id}`} className="hover:underline">{r.agent_name}</Link><div className="text-[11px] text-ink-2">{r.agent_code}</div></td>}
+                {showAgent && <td className="td"><Link href={`/agents/${r.agent_id}`} className="hover:underline">{r.agent_name}</Link><div className="text-xs text-ink-2">{r.agent_code}</div></td>}
                 <td className="td"><TypeBadge type={r.tx_type} t={t} /></td>
                 <td className="td num text-right text-in">{fmtMoney(r.total_in, r.from_currency)}</td>
                 <td className="td num text-right text-xs text-ink-2">{fmtRate(r.rate)}</td>

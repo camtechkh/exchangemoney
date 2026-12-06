@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Download } from "lucide-react";
 import { getT } from "@/lib/i18n-server";
 import { getAgentsLite, getCountries, getCurrencies } from "@/lib/data";
 import { normalize, byPeriod, byCurrency, byType, byAgent, byCountry, totals, growth, type PeriodRow } from "@/lib/reports";
@@ -10,6 +9,7 @@ import { PrintButton } from "@/components/PrintButton";
 import { LineSeries, BarSeries } from "@/components/Charts";
 import { COLORS } from "@/lib/colors";
 import type { Dict } from "@/lib/i18n";
+import { DataTable } from "@/components/DataTable";
 
 const TABS = ["daily", "cash", "profit", "agents", "country", "growth"] as const;
 type Tab = (typeof TABS)[number];
@@ -33,7 +33,6 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader title={`${t.reports} — ${tabLabel[tab]}`} subtitle={`${sp.from} → ${sp.to}`}>
-        <a href={`/api/export/report?${keep({ tab })}`} className="btn-ghost"><Download size={16} /> {t.exportCsv}</a>
         <PrintButton label={t.print} />
       </PageHeader>
 
@@ -101,11 +100,11 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
 
 type SP = ReturnType<typeof normalize>;
 
-function PeriodTable({ rows, t, totalRow }: { rows: PeriodRow[]; t: Dict; totalRow?: boolean }) {
+function PeriodTable({ rows, t, totalRow, title, sub }: { rows: PeriodRow[]; t: Dict; totalRow?: boolean; title: string; sub: string }) {
   const s = rows.reduce((a, r) => ({ n: a.n + r.n, in_usd: a.in_usd + r.in_usd, out_usd: a.out_usd + r.out_usd, commission: a.commission + r.commission, fx: a.fx + r.fx, profit: a.profit + r.profit }),
     { n: 0, in_usd: 0, out_usd: 0, commission: 0, fx: 0, profit: 0 });
   return (
-    <div className="overflow-x-auto">
+    <DataTable title={title} subtitle={sub}><div className="overflow-x-auto">
       <table className="w-full">
         <thead><tr>
           <th className="th">{t.date}</th><th className="th text-right">{t.count}</th><th className="th text-right">{t.cashIn}</th>
@@ -136,7 +135,7 @@ function PeriodTable({ rows, t, totalRow }: { rows: PeriodRow[]; t: Dict; totalR
           </tr></tfoot>
         )}
       </table>
-    </div>
+    </div></DataTable>
   );
 }
 
@@ -148,7 +147,7 @@ async function DailyTab({ sp, t }: { sp: SP; t: Dict }) {
         <h2 className="mb-2 text-sm font-semibold">{t.cashIn} / {t.cashOut} (USD)</h2>
         <LineSeries data={rows} xKey="p" series={[{ key: "in_usd", label: t.cashIn, color: COLORS.in }, { key: "out_usd", label: t.cashOut, color: COLORS.out }]} />
       </div>
-      <div className="card overflow-hidden"><PeriodTable rows={rows} t={t} totalRow /></div>
+      <div className="card overflow-hidden"><PeriodTable rows={rows} t={t} totalRow title={`${t.reports} — ${t.reportDaily}`} sub={`${sp.from} → ${sp.to}`} /></div>
     </>
   );
 }
@@ -165,20 +164,20 @@ async function CashTab({ sp, t }: { sp: SP; t: Dict }) {
         </div>
         <div className="card overflow-hidden">
           <h2 className="border-b border-line p-3 text-sm font-semibold">{t.byType}</h2>
-          <table className="w-full">
+          <DataTable title={`${t.reportCash} — ${t.byType}`} subtitle={`${sp.from} → ${sp.to}`}><table className="w-full">
             <thead><tr><th className="th">{t.txType}</th><th className="th text-right">{t.count}</th><th className="th text-right">{t.cashIn}</th><th className="th text-right">{t.cashOut}</th><th className="th text-right">{t.profit}</th></tr></thead>
             <tbody>{types.map((r) => (
               <tr key={r.tx_type}><td className="td">{typeLabel(r.tx_type)}</td><td className="td num text-right">{r.n}</td>
                 <td className="td num text-right">{fmtUsd(r.in_usd)}</td><td className="td num text-right">{fmtUsd(r.out_usd)}</td>
                 <td className="td num text-right font-semibold text-brand-600">{fmtUsd(r.profit)}</td></tr>))}
             </tbody>
-          </table>
+          </table></DataTable>
           {!types.length && <Empty text={t.noData} />}
         </div>
       </div>
       <div className="card overflow-hidden">
         <h2 className="border-b border-line p-3 text-sm font-semibold">{t.cashIn} / {t.cashOut} — {t.byCurrency}</h2>
-        <div className="overflow-x-auto">
+        <DataTable title={`${t.cashIn} / ${t.cashOut} — ${t.byCurrency}`} subtitle={`${sp.from} → ${sp.to}`}><div className="overflow-x-auto">
           <table className="w-full">
             <thead><tr>
               <th className="th">{t.currency}</th><th className="th text-right">{t.cashIn}</th><th className="th text-right">{t.cashOut}</th>
@@ -198,7 +197,7 @@ async function CashTab({ sp, t }: { sp: SP; t: Dict }) {
             </tbody>
           </table>
           {!cur.length && <Empty text={t.noData} />}
-        </div>
+        </div></DataTable>
       </div>
     </>
   );
@@ -215,7 +214,7 @@ async function ProfitTab({ sp, t }: { sp: SP; t: Dict }) {
           { key: "fx", label: t.fxProfit, color: COLORS.fx, stack: "p" },
         ]} height={280} />
       </div>
-      <div className="card overflow-hidden"><PeriodTable rows={rows} t={t} totalRow /></div>
+      <div className="card overflow-hidden"><PeriodTable rows={rows} t={t} totalRow title={`${t.reports} — ${t.reportProfit}`} sub={`${sp.from} → ${sp.to}`} /></div>
     </>
   );
 }
@@ -229,7 +228,7 @@ async function AgentsTab({ sp, t, total }: { sp: SP; t: Dict; total: number }) {
         <h2 className="mb-2 text-sm font-semibold">Top 10 — {t.profit} (USD)</h2>
         {top.length ? <BarSeries data={top} xKey="label" horizontal height={Math.max(160, top.length * 34)} series={[{ key: "profit", label: t.profit, color: COLORS.profit }]} /> : <Empty text={t.noData} />}
       </div>
-      <div className="card overflow-x-auto">
+      <DataTable title={`${t.reports} — ${t.reportAgents}`} subtitle={`${sp.from} → ${sp.to}`} className="card overflow-x-auto">
         <table className="w-full">
           <thead><tr>
             <th className="th">#</th><th className="th">{t.agent}</th><th className="th">{t.country}</th><th className="th text-right">{t.count}</th>
@@ -239,7 +238,7 @@ async function AgentsTab({ sp, t, total }: { sp: SP; t: Dict; total: number }) {
           <tbody>{rows.map((r, i) => (
             <tr key={r.id} className="hover:bg-surface">
               <td className="td text-ink-2">{i + 1}</td>
-              <td className="td"><Link href={`/agents/${r.id}`} className="font-medium hover:underline">{r.name}</Link><div className="text-[11px] text-ink-2">{r.code}</div></td>
+              <td className="td"><Link href={`/agents/${r.id}`} className="font-medium hover:underline">{r.name}</Link><div className="text-xs text-ink-2">{r.code}</div></td>
               <td className="td">{r.country_code ?? "—"}</td>
               <td className="td num text-right">{r.n}</td>
               <td className="td num text-right">{fmtUsd(r.in_usd)}</td>
@@ -251,7 +250,7 @@ async function AgentsTab({ sp, t, total }: { sp: SP; t: Dict; total: number }) {
           </tbody>
         </table>
         {!rows.length && <Empty text={t.noData} />}
-      </div>
+      </DataTable>
     </>
   );
 }
@@ -268,18 +267,18 @@ async function CountryTab({ sp, t, lang, total }: { sp: SP; t: Dict; lang: strin
     <div className="grid gap-4 lg:grid-cols-3">
       <div className="card overflow-hidden">
         <h2 className="border-b border-line p-3 text-sm font-semibold">{t.region}</h2>
-        <table className="w-full">
+        <DataTable title={`${t.reports} — ${t.region}`} subtitle={`${sp.from} → ${sp.to}`}><table className="w-full">
           <thead><tr><th className="th">{t.region}</th><th className="th text-right">{t.count}</th><th className="th text-right">{t.volume}</th><th className="th text-right">{t.profit}</th></tr></thead>
           <tbody>{regions.map((r) => (
             <tr key={r.region}><td className="td font-medium">{r.region}</td><td className="td num text-right">{r.n}</td>
               <td className="td num text-right">{fmtUsd(r.in_usd)}</td><td className="td num text-right font-semibold text-brand-600">{fmtUsd(r.profit)}</td></tr>))}
           </tbody>
-        </table>
+        </table></DataTable>
         {!regions.length && <Empty text={t.noData} />}
       </div>
       <div className="card overflow-x-auto lg:col-span-2">
         <h2 className="border-b border-line p-3 text-sm font-semibold">{t.country}</h2>
-        <table className="w-full">
+        <DataTable title={`${t.reports} — ${t.country}`} subtitle={`${sp.from} → ${sp.to}`}><table className="w-full">
           <thead><tr><th className="th">{t.country}</th><th className="th">{t.region}</th><th className="th text-right">{t.count}</th>
             <th className="th text-right">{t.cashIn}</th><th className="th text-right">{t.cashOut}</th><th className="th text-right">{t.profit}</th><th className="th text-right">{t.share}</th></tr></thead>
           <tbody>{rows.map((r) => (
@@ -293,7 +292,7 @@ async function CountryTab({ sp, t, lang, total }: { sp: SP; t: Dict; lang: strin
               <td className="td num text-right text-ink-2">{total ? fmtNum((r.profit / total) * 100, 1) : "0.0"}%</td>
             </tr>))}
           </tbody>
-        </table>
+        </table></DataTable>
         {!rows.length && <Empty text={t.noData} />}
       </div>
     </div>
@@ -332,7 +331,7 @@ async function GrowthTab({ sp, t }: { sp: SP; t: Dict }) {
       <div className="card overflow-hidden">
         <h2 className="border-b border-line p-3 text-sm font-semibold">{t.growth} — 12 {t.byMonth}</h2>
         <div className="p-4"><BarSeries data={months} xKey="p" series={[{ key: "profit", label: t.profit, color: COLORS.profit }]} height={220} /></div>
-        <div className="overflow-x-auto">
+        <DataTable title={`${t.growth} — 12 ${t.byMonth}`}><div className="overflow-x-auto">
           <table className="w-full">
             <thead><tr><th className="th">{t.byMonth}</th><th className="th text-right">{t.count}</th><th className="th text-right">{t.volume}</th>
               <th className="th text-right">{t.change}</th><th className="th text-right">{t.profit}</th><th className="th text-right">{t.change}</th></tr></thead>
@@ -342,7 +341,7 @@ async function GrowthTab({ sp, t }: { sp: SP; t: Dict }) {
                 <td className="td num text-right font-semibold text-brand-600">{fmtUsd(m.profit)}</td><td className="td text-right"><div className="inline-block"><Delta value={m.chg} /></div></td></tr>))}
             </tbody>
           </table>
-        </div>
+        </div></DataTable>
       </div>
     </>
   );

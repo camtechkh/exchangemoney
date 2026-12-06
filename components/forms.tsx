@@ -29,3 +29,21 @@ export function DeleteButton({ action, id, label, small = true }: { action: (fd:
     </form>
   );
 }
+
+/** ប៊ូតុងលុបនៅក្នុង form ធំ (មិនបង្កើត form ជាន់គ្នា) */
+export function DeleteInFormButton({ action, id }: { action: (fd: FormData) => void | Promise<void>; id: string | number }) {
+  const { t } = useT();
+  return (
+    <button
+      formAction={action}
+      name="id"
+      value={String(id)}
+      formNoValidate
+      className="btn-danger btn-sm"
+      title={t.delete}
+      onClick={(e) => { if (!confirm(t.confirmDelete)) e.preventDefault(); }}
+    >
+      <Trash2 size={14} />
+    </button>
+  );
+}

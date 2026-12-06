@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n-server";
 import { q } from "@/lib/db";
@@ -22,7 +23,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       {sp.ok && <div className="mb-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t.saved}</div>}
       {sp.err && <div className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{sp.err === "dup" ? t.codeExists : t.required}</div>}
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-        <div className="card overflow-x-auto">
+        <DataTable title={t.users} className="card overflow-x-auto">
           <table className="w-full">
             <thead><tr><th className="th">{t.username}</th><th className="th">{t.fullName}</th><th className="th">{t.role}</th>
               <th className="th">{t.status}</th><th className="th text-right">{t.transactions}</th><th className="th"></th></tr></thead>
@@ -42,7 +43,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               ))}
             </tbody>
           </table>
-        </div>
+        </DataTable>
         <form action={saveUser} key={e?.id ?? "new"} className="card space-y-3 p-4">
           <h2 className="font-semibold">{e ? `${t.edit}: ${e.username}` : t.newUser}</h2>
           {e && <input type="hidden" name="id" value={e.id} />}

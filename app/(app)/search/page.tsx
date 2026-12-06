@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DataTable } from "@/components/DataTable";
 import { q } from "@/lib/db";
 import { getT } from "@/lib/i18n-server";
 import { PageHeader, Empty } from "@/components/ui";
@@ -36,7 +37,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       </div>
       <div className="card overflow-hidden">
         <h2 className="border-b border-line p-3 text-sm font-semibold">{t.transactions} ({txs.length})</h2>
-        <TxTable rows={txs} t={t} />
+        <DataTable title={`${t.searchResults}: ${term}`}><TxTable rows={txs} t={t} /></DataTable>
       </div>
       <Link href={`/transactions?q=${encodeURIComponent(term)}`} className="btn-ghost mt-3">{t.transactions} → {t.filter}</Link>
     </>
