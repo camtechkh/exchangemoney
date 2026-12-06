@@ -10,6 +10,7 @@ import { useT } from "./I18nProvider";
 import { LangToggle } from "./LangToggle";
 import { logoutAction } from "@/app/login/actions";
 import type { Dict } from "@/lib/i18n";
+import { APP_VERSION } from "@/lib/version";
 
 type Item = { href: string; key: keyof Dict; icon: React.ElementType; admin?: boolean };
 const NAV: Item[] = [
@@ -74,7 +75,7 @@ export function Shell({
         <Link href="/" className="mb-4 flex items-center gap-2 px-2 py-2 text-[var(--sb-fg)]">
           <div className="grid size-9 place-items-center rounded-lg bg-brand-500 text-white"><ArrowLeftRight size={18} /></div>
           <div className="min-w-0">
-            <div className="text-sm font-bold leading-tight">{t.appShort}</div>
+            <div className="text-sm font-bold leading-tight">{t.appShort} <span className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[0.7rem] font-semibold">v{APP_VERSION}</span></div>
             <div className="truncate text-xs text-[var(--sb-muted)]">{company}</div>
           </div>
         </Link>

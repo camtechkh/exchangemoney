@@ -9,6 +9,7 @@ import { saveSettings, changePassword } from "./actions";
 import { AppearanceForm, FontSizeForm } from "./Appearance";
 import { SampleDataCard } from "./SampleData";
 import { sampleCounts } from "@/lib/sample";
+import { APP_VERSION } from "@/lib/version";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; sample?: string }> }) {
   const me = await requireUser();
@@ -17,7 +18,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const fs = (c.get("fs")?.value ?? "m") as FontScale;
   return (
     <>
-      <PageHeader title={t.settings} />
+      <PageHeader title={t.settings} subtitle={`MoneyX v${APP_VERSION}`} />
       {sp.sample && <div className="mb-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{sp.sample === "created" ? t.sampleInserted : t.sampleDeleted}</div>}
       {sp.ok && <div className="mb-3 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">{t.saved}</div>}
       {sp.err && <div className="mb-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{sp.err === "pw" ? t.wrongPassword : t.required}</div>}

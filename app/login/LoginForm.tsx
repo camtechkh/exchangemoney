@@ -4,6 +4,7 @@ import { ArrowLeftRight } from "lucide-react";
 import { loginAction, setupAdminAction } from "./actions";
 import { useT } from "@/components/I18nProvider";
 import { LangToggle } from "@/components/LangToggle";
+import { APP_VERSION } from "@/lib/version";
 
 export function LoginForm() {
   const { t } = useT();
@@ -17,7 +18,7 @@ export function LoginForm() {
         <LangToggle />
       </div>
       <h1 className="mt-4 text-xl font-bold">{t.appName}</h1>
-      <p className="text-sm text-ink-2">{t.login}</p>
+      <p className="text-sm text-ink-2">{t.login} · v{APP_VERSION}</p>
       <div className="mt-5 space-y-3">
         <div>
           <label className="label">{t.username}</label>
